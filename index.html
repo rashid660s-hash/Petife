@@ -4,62 +4,539 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111827">
-<title>حسابات Petife</title>
+<title>Petife Business</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;background:#f5f5f7;color:#111827}
-.wrap{max-width:850px;margin:auto;padding:18px}.hero{padding:18px 4px 10px}.hero h1{margin:0;font-size:27px}.hero p{color:#6b7280;margin:6px 0}
-.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}.card,.panel{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:15px}
-.label{font-size:13px;color:#6b7280}.value{font-size:22px;font-weight:800;margin-top:5px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-h2{font-size:18px;margin:0 0 12px}label{display:block;font-size:13px;margin:10px 0 5px;color:#4b5563}
-input,select,button{width:100%;font:inherit;border-radius:11px;min-height:46px}input,select{border:1px solid #d1d5db;background:#fff;padding:10px 12px}
-button{border:0;background:#111827;color:white;font-weight:700;margin-top:13px;padding:10px;cursor:pointer}.danger{background:#fff;color:#b91c1c;border:1px solid #fecaca;margin-top:0;width:auto;padding:7px 11px;min-height:36px}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #eee}.row:last-child{border-bottom:0}.desc{font-weight:700}.meta{font-size:12px;color:#6b7280;margin-top:3px}.amt{font-weight:800;white-space:nowrap}.empty{text-align:center;color:#9ca3af;padding:24px 5px}.note{font-size:13px;color:#6b7280;line-height:1.6}.actions{display:flex;justify-content:flex-end;margin-bottom:8px}
-@media(max-width:620px){.grid{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}.value{font-size:19px}.wrap{padding:13px}}
+*{box-sizing:border-box}
+:root{--bg:#f5f5f7;--card:#fff;--text:#111827;--muted:#6b7280;--line:#e5e7eb;--dark:#111827;--good:#166534;--bad:#b91c1c;--soft:#f9fafb}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text)}
+.wrap{max-width:980px;margin:auto;padding:14px}
+header{padding:8px 2px 12px}
+header h1{margin:0;font-size:28px}
+header p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.tabs{display:flex;gap:8px;overflow:auto;padding:2px 0 12px}
+.tab{width:auto;min-height:42px;padding:9px 14px;border:1px solid var(--line);background:#fff;color:var(--text);border-radius:999px;font-weight:700;white-space:nowrap;margin:0}
+.tab.active{background:var(--dark);color:#fff}
+.view{display:none}.view.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.label{font-size:12px;color:var(--muted)}
+.value{font-size:21px;font-weight:800;margin-top:5px}
+.good{color:var(--good)}.bad{color:var(--bad)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+h2{font-size:18px;margin:0 0 12px}
+label{display:block;font-size:13px;color:#4b5563;margin:10px 0 5px}
+input,select,textarea{width:100%;border:1px solid #d1d5db;border-radius:11px;background:#fff;padding:11px 12px;font-size:16px}
+textarea{min-height:76px}
+button{min-height:44px;border:0;border-radius:11px;background:var(--dark);color:#fff;padding:10px 14px;font-weight:700}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.quick button{background:#fff;color:var(--text);border:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid #eee}
+.desc{font-weight:700}
+.meta{font-size:12px;color:var(--muted);margin-top:4px}
+.amt{font-weight:800;white-space:nowrap}
+.empty{text-align:center;color:#9ca3af;padding:28px 5px}
+.statline{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line)}
+.progress{height:10px;background:#e5e7eb;border-radius:999px;overflow:hidden;margin-top:8px}
+.bar{height:100%;background:#111827;width:0}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions button{width:auto}
+.danger{background:#fff;color:#b91c1c;border:1px solid #fecaca}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+@media(max-width:760px){.cards{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
 </style>
 </head>
+
 <body>
 <div class="wrap">
- <div class="hero"><h1>حسابات Petife</h1><p>المشتريات والمبيعات والفرق في مكان واحد</p></div>
- <div class="cards">
-  <div class="card"><div class="label">إجمالي المشتريات</div><div id="buyTotal" class="value">0.00 د.إ</div></div>
-  <div class="card"><div class="label">إجمالي المبيعات</div><div id="saleTotal" class="value">0.00 د.إ</div></div>
-  <div class="card"><div class="label">الفرق الحالي</div><div id="balance" class="value">0.00 د.إ</div></div>
-  <div class="card"><div class="label">تغطية المشتريات</div><div id="recovery" class="value">0%</div></div>
- </div>
- <div class="grid">
-  <div class="panel">
-   <h2>إضافة عملية</h2>
-   <form id="form">
-    <label for="type">نوع العملية</label><select id="type"><option value="buy">شراء / مواد خام</option><option value="sale">بيع</option></select>
-    <label for="description">البيان</label><input id="description" required placeholder="مثال: زبدة، علب، طلب 50 درهم">
-    <label for="amount">المبلغ بالدرهم</label><input id="amount" required type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00">
-    <label for="date">التاريخ</label><input id="date" required type="date">
-    <button type="submit">حفظ العملية</button>
-   </form>
-  </div>
-  <div class="panel">
-   <div class="actions"><button id="clear" class="danger" type="button">مسح الكل</button></div>
-   <h2>السجل</h2><div id="list"></div>
-  </div>
- </div>
- <div class="panel" style="margin-top:12px"><div id="status" class="note">أضف أول عملية شراء أو بيع.</div></div>
+
+<header>
+<h1>Petife Business</h1>
+<p>المشتريات والمبيعات والربح والسجل</p>
+</header>
+
+<nav class="tabs">
+<button class="tab active" data-view="home">الرئيسية</button>
+<button class="tab" data-view="add">إضافة عملية</button>
+<button class="tab" data-view="records">السجل</button>
+<button class="tab" data-view="reports">التقارير</button>
+</nav>
+
+<section id="home" class="view active">
+
+<div class="cards">
+<div class="card">
+<div class="label">إجمالي المشتريات</div>
+<div id="buyTotal" class="value">0.00 د.إ</div>
 </div>
+
+<div class="card">
+<div class="label">إجمالي المبيعات</div>
+<div id="saleTotal" class="value">0.00 د.إ</div>
+</div>
+
+<div class="card">
+<div class="label">الفرق الحالي</div>
+<div id="balance" class="value">0.00 د.إ</div>
+</div>
+
+<div class="card">
+<div class="label">تغطية المشتريات</div>
+<div id="recovery" class="value">0%</div>
+</div>
+</div>
+
+<div class="grid2">
+
+<div class="panel">
+<h2>وضع المشروع</h2>
+<div id="status"></div>
+<div class="progress"><div id="bar" class="bar"></div></div>
+</div>
+
+<div class="panel">
+<h2>ملخص سريع</h2>
+<div class="statline"><span>عدد عمليات البيع</span><strong id="salesCount">0</strong></div>
+<div class="statline"><span>متوسط عملية البيع</span><strong id="avgSale">0.00 د.إ</strong></div>
+<div class="statline"><span>مبيعات هذا الشهر</span><strong id="monthSales">0.00 د.إ</strong></div>
+</div>
+
+</div>
+
+<div class="panel" style="margin-top:12px">
+<h2>أحدث العمليات</h2>
+<div id="recent"></div>
+</div>
+
+</section>
+
+<section id="add" class="view">
+
+<div class="panel">
+
+<h2>إضافة عملية</h2>
+
+<form id="form">
+
+<label>نوع العملية</label>
+<select id="type">
+<option value="buy">شراء / مصروف</option>
+<option value="sale">بيع</option>
+</select>
+
+<label>بيع سريع</label>
+<div class="quick">
+<button type="button" onclick="quickSale(25)">بوكس 25 د.إ</button>
+<button type="button" onclick="quickSale(50)">بوكس 50 د.إ</button>
+</div>
+
+<label>التصنيف</label>
+<select id="category">
+<option>مواد خام</option>
+<option>علب وتغليف</option>
+<option>ستيكرات</option>
+<option>أدوات</option>
+<option>بوكس صغير</option>
+<option>بوكس وسط</option>
+<option>طلب خاص</option>
+<option>أخرى</option>
+</select>
+
+<label>البيان</label>
+<input id="description" required placeholder="مثال: زبدة أو طلب عميل">
+
+<label>المبلغ</label>
+<input id="amount" type="number" min="0.01" step="0.01" required>
+
+<label>الكمية</label>
+<input id="quantity" type="number" min="1" value="1">
+
+<label>طريقة الدفع</label>
+<select id="payment">
+<option>كاش</option>
+<option>تحويل</option>
+<option>بطاقة</option>
+<option>أخرى</option>
+</select>
+
+<label>التاريخ</label>
+<input id="date" type="date" required>
+
+<label>ملاحظات</label>
+<textarea id="notes"></textarea>
+
+<button type="submit" style="width:100%;margin-top:12px">حفظ العملية</button>
+
+</form>
+</div>
+</section>
+
+<section id="records" class="view">
+
+<div class="panel">
+<h2>السجل الكامل</h2>
+
+<div class="filters">
+<input id="search" placeholder="بحث">
+<select id="filter">
+<option value="all">الكل</option>
+<option value="sale">المبيعات</option>
+<option value="buy">المشتريات</option>
+</select>
+</div>
+
+<div id="recordsList"></div>
+</div>
+
+</section>
+
+<section id="reports" class="view">
+
+<div class="panel">
+<h2>التقرير</h2>
+
+<div class="statline"><span>إجمالي المبيعات</span><strong id="rSales">0</strong></div>
+<div class="statline"><span>إجمالي المشتريات</span><strong id="rBuys">0</strong></div>
+<div class="statline"><span>الفرق</span><strong id="rBalance">0</strong></div>
+<div class="statline"><span>عدد البوكسات</span><strong id="rQty">0</strong></div>
+
+<div class="actions" style="margin-top:15px">
+<button type="button" onclick="backup()">تنزيل نسخة احتياطية</button>
+<button type="button" class="danger" onclick="clearAll()">مسح البيانات</button>
+</div>
+
+</div>
+</section>
+
+</div>
+
 <script>
-const KEY="petife_accounts_v1"; let data=[];
-try{data=JSON.parse(localStorage.getItem(KEY)||"[]");if(!Array.isArray(data))data=[]}catch(e){data=[]}
-const q=id=>document.getElementById(id), money=n=>Number(n).toLocaleString("en-AE",{minimumFractionDigits:2,maximumFractionDigits:2})+" د.إ";
-const d=new Date();q("date").value=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
-function render(){
- const buys=data.filter(x=>x.type==="buy").reduce((a,x)=>a+x.amount,0), sales=data.filter(x=>x.type==="sale").reduce((a,x)=>a+x.amount,0), bal=sales-buys;
- q("buyTotal").textContent=money(buys);q("saleTotal").textContent=money(sales);q("balance").textContent=money(bal);q("recovery").textContent=buys?((sales/buys)*100).toFixed(1)+"%":"0%";
- q("list").innerHTML="";
- if(!data.length)q("list").innerHTML='<div class="empty">لا توجد عمليات حتى الآن</div>';
- [...data].reverse().forEach(x=>{const r=document.createElement("div");r.className="row";const a=document.createElement("div");a.innerHTML='<div class="desc"></div><div class="meta"></div>';a.querySelector(".desc").textContent=x.description;a.querySelector(".meta").textContent=(x.type==="buy"?"شراء":"بيع")+" • "+x.date;const b=document.createElement("div");b.className="amt";b.textContent=(x.type==="buy"?"− ":"+ ")+money(x.amount);r.append(a,b);q("list").append(r)});
- q("status").textContent=!data.length?"أضف أول عملية شراء أو بيع.":bal>=0?"المبيعات غطّت المشتريات المسجلة، والفرق الحالي "+money(bal)+".":"باقي "+money(Math.abs(bal))+" حتى تغطي قيمة المشتريات المسجلة.";
+
+const KEY="petife_business_v2";
+
+let data=[];
+
+try{
+data=JSON.parse(localStorage.getItem(KEY)||"[]");
+}catch(e){
+data=[];
 }
-q("form").addEventListener("submit",e=>{e.preventDefault();const amount=Number(q("amount").value),description=q("description").value.trim();if(!description||!Number.isFinite(amount)||amount<=0)return;data.push({id:Date.now(),type:q("type").value,description,amount,date:q("date").value});q("description").value="";q("amount").value="";save()});
-q("clear").addEventListener("click",()=>{if(confirm("متأكد أنك تريد مسح جميع العمليات؟")){data=[];save()}});
+
+const $=id=>document.getElementById(id);
+
+const money=n=>
+Number(n||0).toLocaleString("en-AE",{
+minimumFractionDigits:2,
+maximumFractionDigits:2
+})+" د.إ";
+
+function today(){
+const d=new Date();
+return d.getFullYear()+"-"+
+String(d.getMonth()+1).padStart(2,"0")+"-"+
+String(d.getDate()).padStart(2,"0");
+}
+
+$("date").value=today();
+
+function save(){
+localStorage.setItem(KEY,JSON.stringify(data));
 render();
+}
+
+function totals(items=data){
+
+const buys=items
+.filter(x=>x.type==="buy")
+.reduce((a,x)=>a+x.amount,0);
+
+const sales=items
+.filter(x=>x.type==="sale")
+.reduce((a,x)=>a+x.amount,0);
+
+const qty=items
+.filter(x=>x.type==="sale")
+.reduce((a,x)=>a+(x.quantity||1),0);
+
+return {buys,sales,balance:sales-buys,qty};
+}
+
+function render(){
+
+const t=totals();
+
+$("buyTotal").textContent=money(t.buys);
+$("saleTotal").textContent=money(t.sales);
+$("balance").textContent=money(t.balance);
+
+const coverage=t.buys ? (t.sales/t.buys)*100 : 0;
+
+$("recovery").textContent=coverage.toFixed(1)+"%";
+$("bar").style.width=Math.min(coverage,100)+"%";
+
+$("balance").className=
+"value "+(t.balance>=0?"good":"bad");
+
+const sales=data.filter(x=>x.type==="sale");
+
+$("salesCount").textContent=sales.length;
+
+$("avgSale").textContent=
+money(sales.length ? t.sales/sales.length : 0);
+
+const month=today().slice(0,7);
+
+const monthSales=data
+.filter(x=>x.type==="sale" && x.date.slice(0,7)===month)
+.reduce((a,x)=>a+x.amount,0);
+
+$("monthSales").textContent=money(monthSales);
+
+if(!data.length){
+$("status").textContent="أضف أول عملية شراء أو بيع.";
+}else if(t.balance>=0){
+$("status").textContent=
+"المبيعات غطّت المشتريات. الفرق الحالي "+money(t.balance);
+}else{
+$("status").textContent=
+"باقي "+money(Math.abs(t.balance))+
+" حتى تغطي قيمة المشتريات.";
+}
+
+$("rSales").textContent=money(t.sales);
+$("rBuys").textContent=money(t.buys);
+$("rBalance").textContent=money(t.balance);
+$("rQty").textContent=t.qty;
+
+renderLists();
+}
+
+function makeRow(x,allowDelete){
+
+const row=document.createElement("div");
+row.className="row";
+
+const left=document.createElement("div");
+
+const d=document.createElement("div");
+d.className="desc";
+d.textContent=x.description;
+
+const m=document.createElement("div");
+m.className="meta";
+
+m.textContent=
+(x.type==="sale"?"بيع":"شراء")+
+" • "+x.category+
+" • "+x.date+
+" • الكمية "+x.quantity;
+
+left.append(d,m);
+
+if(allowDelete){
+
+const del=document.createElement("button");
+del.textContent="حذف";
+del.className="danger";
+del.style.marginTop="6px";
+del.style.minHeight="30px";
+del.style.padding="4px 10px";
+
+del.onclick=()=>{
+
+if(confirm("حذف العملية؟")){
+data=data.filter(y=>y.id!==x.id);
+save();
+}
+
+};
+
+left.append(del);
+}
+
+const amount=document.createElement("div");
+
+amount.className=
+"amt "+(x.type==="sale"?"good":"bad");
+
+amount.textContent=
+(x.type==="sale"?"+ ":"− ")+money(x.amount);
+
+row.append(left,amount);
+
+return row;
+}
+
+function renderLists(){
+
+const sorted=[...data].sort((a,b)=>b.id-a.id);
+
+$("recent").innerHTML="";
+
+if(!sorted.length){
+$("recent").innerHTML='<div class="empty">لا توجد عمليات</div>';
+}else{
+sorted.slice(0,5).forEach(x=>
+$("recent").append(makeRow(x,false))
+);
+}
+
+const term=$("search").value.toLowerCase();
+const filter=$("filter").value;
+
+const filtered=sorted.filter(x=>{
+
+const searchText=
+(x.description+" "+x.category).toLowerCase();
+
+return
+(!term || searchText.includes(term)) &&
+(filter==="all" || x.type===filter);
+
+});
+
+$("recordsList").innerHTML="";
+
+if(!filtered.length){
+$("recordsList").innerHTML=
+'<div class="empty">لا توجد نتائج</div>';
+}else{
+filtered.forEach(x=>
+$("recordsList").append(makeRow(x,true))
+);
+}
+
+}
+
+$("form").addEventListener("submit",e=>{
+
+e.preventDefault();
+
+const amount=Number($("amount").value);
+
+if(!amount || amount<=0){
+alert("أدخل مبلغ صحيح");
+return;
+}
+
+data.push({
+
+id:Date.now()+Math.random(),
+
+type:$("type").value,
+
+category:$("category").value,
+
+description:$("description").value.trim(),
+
+amount,
+
+quantity:Number($("quantity").value)||1,
+
+payment:$("payment").value,
+
+date:$("date").value,
+
+notes:$("notes").value.trim()
+
+});
+
+$("description").value="";
+$("amount").value="";
+$("quantity").value=1;
+$("notes").value="";
+
+save();
+
+document.querySelector('[data-view="home"]').click();
+
+});
+
+function quickSale(amount){
+
+data.push({
+
+id:Date.now()+Math.random(),
+
+type:"sale",
+
+category:
+amount===25 ? "بوكس صغير" : "بوكس وسط",
+
+description:
+amount===25 ? "بوكس صغير" : "بوكس وسط",
+
+amount,
+
+quantity:1,
+
+payment:"كاش",
+
+date:today(),
+
+notes:""
+
+});
+
+save();
+
+}
+
+$("search").addEventListener("input",renderLists);
+$("filter").addEventListener("change",renderLists);
+
+document.querySelectorAll(".tab").forEach(btn=>{
+
+btn.addEventListener("click",()=>{
+
+document.querySelectorAll(".tab")
+.forEach(x=>x.classList.remove("active"));
+
+document.querySelectorAll(".view")
+.forEach(x=>x.classList.remove("active"));
+
+btn.classList.add("active");
+
+$(btn.dataset.view).classList.add("active");
+
+window.scrollTo(0,0);
+
+});
+
+});
+
+function backup(){
+
+const blob=new Blob(
+[JSON.stringify(data,null,2)],
+{type:"application/json"}
+);
+
+const url=URL.createObjectURL(blob);
+
+const a=document.createElement("a");
+
+a.href=url;
+a.download="petife-backup-"+today()+".json";
+
+a.click();
+
+setTimeout(()=>URL.revokeObjectURL(url),1000);
+
+}
+
+function clearAll(){
+
+if(confirm("متأكد من مسح جميع البيانات؟")){
+
+data=[];
+save();
+
+}
+
+}
+
+render();
+
 </script>
-</body></html>
+</body>
+</html>

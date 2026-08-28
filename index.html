@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>حسابات Petife</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;background:#f5f5f7;color:#111827}
+.wrap{max-width:850px;margin:auto;padding:18px}.hero{padding:18px 4px 10px}.hero h1{margin:0;font-size:27px}.hero p{color:#6b7280;margin:6px 0}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}.card,.panel{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:15px}
+.label{font-size:13px;color:#6b7280}.value{font-size:22px;font-weight:800;margin-top:5px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+h2{font-size:18px;margin:0 0 12px}label{display:block;font-size:13px;margin:10px 0 5px;color:#4b5563}
+input,select,button{width:100%;font:inherit;border-radius:11px;min-height:46px}input,select{border:1px solid #d1d5db;background:#fff;padding:10px 12px}
+button{border:0;background:#111827;color:white;font-weight:700;margin-top:13px;padding:10px;cursor:pointer}.danger{background:#fff;color:#b91c1c;border:1px solid #fecaca;margin-top:0;width:auto;padding:7px 11px;min-height:36px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #eee}.row:last-child{border-bottom:0}.desc{font-weight:700}.meta{font-size:12px;color:#6b7280;margin-top:3px}.amt{font-weight:800;white-space:nowrap}.empty{text-align:center;color:#9ca3af;padding:24px 5px}.note{font-size:13px;color:#6b7280;line-height:1.6}.actions{display:flex;justify-content:flex-end;margin-bottom:8px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}.value{font-size:19px}.wrap{padding:13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="hero"><h1>حسابات Petife</h1><p>المشتريات والمبيعات والفرق في مكان واحد</p></div>
+ <div class="cards">
+  <div class="card"><div class="label">إجمالي المشتريات</div><div id="buyTotal" class="value">0.00 د.إ</div></div>
+  <div class="card"><div class="label">إجمالي المبيعات</div><div id="saleTotal" class="value">0.00 د.إ</div></div>
+  <div class="card"><div class="label">الفرق الحالي</div><div id="balance" class="value">0.00 د.إ</div></div>
+  <div class="card"><div class="label">تغطية المشتريات</div><div id="recovery" class="value">0%</div></div>
+ </div>
+ <div class="grid">
+  <div class="panel">
+   <h2>إضافة عملية</h2>
+   <form id="form">
+    <label for="type">نوع العملية</label><select id="type"><option value="buy">شراء / مواد خام</option><option value="sale">بيع</option></select>
+    <label for="description">البيان</label><input id="description" required placeholder="مثال: زبدة، علب، طلب 50 درهم">
+    <label for="amount">المبلغ بالدرهم</label><input id="amount" required type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00">
+    <label for="date">التاريخ</label><input id="date" required type="date">
+    <button type="submit">حفظ العملية</button>
+   </form>
+  </div>
+  <div class="panel">
+   <div class="actions"><button id="clear" class="danger" type="button">مسح الكل</button></div>
+   <h2>السجل</h2><div id="list"></div>
+  </div>
+ </div>
+ <div class="panel" style="margin-top:12px"><div id="status" class="note">أضف أول عملية شراء أو بيع.</div></div>
+</div>
+<script>
+const KEY="petife_accounts_v1"; let data=[];
+try{data=JSON.parse(localStorage.getItem(KEY)||"[]");if(!Array.isArray(data))data=[]}catch(e){data=[]}
+const q=id=>document.getElementById(id), money=n=>Number(n).toLocaleString("en-AE",{minimumFractionDigits:2,maximumFractionDigits:2})+" د.إ";
+const d=new Date();q("date").value=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function render(){
+ const buys=data.filter(x=>x.type==="buy").reduce((a,x)=>a+x.amount,0), sales=data.filter(x=>x.type==="sale").reduce((a,x)=>a+x.amount,0), bal=sales-buys;
+ q("buyTotal").textContent=money(buys);q("saleTotal").textContent=money(sales);q("balance").textContent=money(bal);q("recovery").textContent=buys?((sales/buys)*100).toFixed(1)+"%":"0%";
+ q("list").innerHTML="";
+ if(!data.length)q("list").innerHTML='<div class="empty">لا توجد عمليات حتى الآن</div>';
+ [...data].reverse().forEach(x=>{const r=document.createElement("div");r.className="row";const a=document.createElement("div");a.innerHTML='<div class="desc"></div><div class="meta"></div>';a.querySelector(".desc").textContent=x.description;a.querySelector(".meta").textContent=(x.type==="buy"?"شراء":"بيع")+" • "+x.date;const b=document.createElement("div");b.className="amt";b.textContent=(x.type==="buy"?"− ":"+ ")+money(x.amount);r.append(a,b);q("list").append(r)});
+ q("status").textContent=!data.length?"أضف أول عملية شراء أو بيع.":bal>=0?"المبيعات غطّت المشتريات المسجلة، والفرق الحالي "+money(bal)+".":"باقي "+money(Math.abs(bal))+" حتى تغطي قيمة المشتريات المسجلة.";
+}
+q("form").addEventListener("submit",e=>{e.preventDefault();const amount=Number(q("amount").value),description=q("description").value.trim();if(!description||!Number.isFinite(amount)||amount<=0)return;data.push({id:Date.now(),type:q("type").value,description,amount,date:q("date").value});q("description").value="";q("amount").value="";save()});
+q("clear").addEventListener("click",()=>{if(confirm("متأكد أنك تريد مسح جميع العمليات؟")){data=[];save()}});
+render();
+</script>
+</body></html>
